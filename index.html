@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cp projekt</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            text-align: center;
+            background: #f5f5f5;
+            color: #333;
+            padding: 50px;
+        }
+        
+        h1 {
+            font-size: 42px;
+            font-weight: 300;
+            color: #222;
+            margin: 0;
+        }
+        
+        .container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 8px;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        button {
+            background-color: #333;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 8px;
+            transition: background-color 0.2s;
+            font-weight: 400;
+        }
+        
+        button:hover {
+            background-color: #555;
+        }
+        
+        #counter {
+            font-size: 32px;
+            margin: 20px;
+            color: #333;
+            font-weight: 300;
+        }
+        
+        .emoji {
+            font-size: 60px;
+            margin: 20px;
+        }
+        
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .header-section h1 {
+            margin: 0;
+        }
+        
+        .balance-table {
+            background: #f9f9f9;
+            border-radius: 4px;
+            padding: 20px;
+            min-width: 250px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .balance-table table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #333;
+        }
+        
+        .balance-table th,
+        .balance-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .balance-table th {
+            background: #f5f5f5;
+            font-weight: 500;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .balance-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .balance-value {
+            font-size: 24px;
+            font-weight: 400;
+            color: #333;
+            transition: color 0.2s;
+        }
+        
+        .balance-value.updated {
+            color: #000;
+        }
+        
+        .menu {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 350px;
+            height: 100vh;
+            background: #ffffff;
+            box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: right 0.3s ease-in-out;
+            padding: 30px 20px;
+            overflow-y: auto;
+        }
+        
+        .menu.show {
+            right: 0;
+        }
+        
+        .menu-header {
+            font-size: 24px;
+            font-weight: 300;
+            color: #222;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
+        
+        .menu-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .menu-table th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .menu-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            position: relative;
+        }
+        
+        .editable-cell {
+            min-height: 50px;
+            padding: 10px;
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            color: #333;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            margin-bottom: 10px;
+        }
+        
+        .editable-cell:focus {
+            border: 1px solid #333;
+            background: #ffffff;
+        }
+        
+        .editable-cell:empty:before {
+            content: "Нажми, чтобы написать...";
+            color: #999;
+        }
+        
+        .menu-button {
+            width: 100%;
+            padding: 12px 20px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin: 5px 0;
+        }
+        
+        .menu-button:hover {
+            background: #555;
+        }
+        
+        .menu-button:active {
+            background: #222;
+        }
+        
+        .menu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 999;
+        }
+        
+        .menu-overlay.show {
+            display: block;
+        }
+        
+        .close-menu-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 32px;
+            height: 32px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .close-menu-btn:hover {
+            background: #555;
+        }
+        
+        .store-panel {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 400px;
+            height: 100vh;
+            background: #ffffff;
+            box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
+            z-index: 1001;
+            transition: right 0.3s ease-in-out;
+            padding: 30px 20px;
+            overflow-y: auto;
+        }
+        
+        .store-panel.show {
+            right: 0;
+        }
+        
+        .store-header {
+            font-size: 24px;
+            font-weight: 300;
+            color: #222;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
+        
+        .product-item {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+        
+        .product-item:hover {
+            background: #f5f5f5;
+        }
+        
+        .product-name {
+            font-size: 18px;
+            font-weight: 400;
+            color: #333;
+            flex: 1;
+        }
+        
+        .product-price {
+            font-size: 18px;
+            font-weight: 400;
+            color: #333;
+            margin-left: 15px;
+        }
+        
+        .lunch-button {
+            width: 100%;
+            padding: 12px 20px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 20px;
+        }
+        
+        .lunch-button:hover {
+            background: #555;
+        }
+        
+        .lunch-menu {
+            display: none;
+            background: #ffffff;
+            border-radius: 4px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .lunch-menu.show {
+            display: block;
+        }
+        
+        .lunch-option {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            color: #333;
+            font-size: 15px;
+            font-weight: 400;
+        }
+        
+        .lunch-option:hover {
+            background: #f5f5f5;
+        }
+        
+        .lunch-option.selected {
+            background: #333;
+            color: white;
+            border-color: #333;
+        }
+        
+        .exchange-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            width: 90%;
+            max-width: 500px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1002;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease-in-out;
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+        
+        .exchange-panel.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .exchange-header {
+            font-size: 24px;
+            font-weight: 300;
+            color: #222;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
+        
+        .exchange-item {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .exchange-item-info {
+            flex: 1;
+        }
+        
+        .exchange-item-name {
+            font-size: 18px;
+            font-weight: 400;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .exchange-item-price {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .exchange-button {
+            padding: 8px 16px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .exchange-button:hover {
+            background: #555;
+        }
+        
+        .exchange-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .exchange-balance {
+            text-align: center;
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+        
+        .chat-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            height: 500px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1003;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s ease-in-out;
+        }
+        
+        .chat-panel.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .chat-header {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9f9f9;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .chat-title {
+            font-size: 18px;
+            font-weight: 400;
+            color: #222;
+        }
+        
+        .chat-close-btn {
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 28px;
+            height: 28px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .chat-close-btn:hover {
+            background: #555;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #ffffff;
+            position: relative;
+        }
+        
+        .chat-message {
+            position: relative;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #333;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+        
+        .chat-message.user {
+            background: #333;
+            color: white;
+            margin-left: 20px;
+        }
+        
+        .chat-message.system {
+            background: #e8f4f8;
+            color: #666;
+            font-style: italic;
+            text-align: center;
+            font-size: 12px;
+        }
+        
+        .chat-input-area {
+            padding: 15px;
+            border-top: 1px solid #e0e0e0;
+            background: #f9f9f9;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .chat-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+        
+        .chat-input:focus {
+            border-color: #333;
+        }
+        
+        .chat-send-btn {
+            width: 100%;
+            padding: 10px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .chat-send-btn:hover {
+            background: #555;
+        }
+        
+        .chat-toggle-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1002;
+            transition: background-color 0.2s;
+        }
+        
+        .chat-toggle-btn:hover {
+            background: #555;
+        }
+        
+        .chat-toggle-btn.hidden {
+            display: none;
+        }
+        
+        .chat-message {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .message-context-menu {
+            position: absolute;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            z-index: 1004;
+            display: none;
+            min-width: 120px;
+            top: 0;
+            left: 0;
+        }
+        
+        .message-context-menu.show {
+            display: block;
+        }
+        
+        .context-menu-item {
+            padding: 10px 15px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .context-menu-item:last-child {
+            border-bottom: none;
+        }
+        
+        .context-menu-item:hover {
+            background: #f9f9f9;
+        }
+        
+        .chat-tabs {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+            background: #f9f9f9;
+        }
+        
+        .chat-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .chat-tab.active {
+            color: #333;
+            border-bottom-color: #333;
+            background: #ffffff;
+        }
+        
+        .chat-tab-content {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .chat-tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .contacts-list {
+            padding: 15px;
+            overflow-y: auto;
+        }
+        
+        .contact-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .contact-item:hover {
+            background: #f5f5f5;
+        }
+        
+        .contact-name {
+            font-size: 15px;
+            font-weight: 400;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .contact-status {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .contact-status.online {
+            color: #4CAF50;
+        }
+        
+        .add-friend-section {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .add-friend-btn {
+            width: 100%;
+            padding: 12px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-bottom: 20px;
+        }
+        
+        .add-friend-btn:hover {
+            background: #555;
+        }
+        
+        .add-friend-form {
+            display: none;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+        
+        .add-friend-form.show {
+            display: block;
+        }
+        
+        .add-friend-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+        
+        .add-friend-input:focus {
+            border-color: #333;
+        }
+        
+        .add-friend-submit {
+            width: 100%;
+            padding: 10px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .add-friend-submit:hover {
+            background: #555;
+        }
+        
+        .description-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            width: 90%;
+            max-width: 600px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1005;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease-in-out;
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+        
+        .description-panel.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .description-header {
+            font-size: 24px;
+            font-weight: 300;
+            color: #222;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
+        
+        .description-content {
+            color: #333;
+            font-size: 15px;
+            line-height: 1.6;
+            text-align: left;
+        }
+        
+        .description-content p {
+            margin-bottom: 15px;
+        }
+        
+        .description-content h3 {
+            font-size: 18px;
+            font-weight: 400;
+            color: #222;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>  
+    <div class="container">
+        <div class="header-section">
+            <h1>Cp projekt</h1>
+            <div class="balance-table">
+                <table>
+                    <tr>
+                        <th>Баланс</th>
+                        <th>Значение</th>
+                    </tr>
+                    <tr>
+                        <td>Всего кликов:</td>
+                        <td class="balance-value" id="totalClicks">0</td>
+                    </tr>
+                    <tr>
+                        <td>Купонов:</td>
+                        <td class="balance-value" id="coupons">0</td>
+                    </tr>
+                    <tr>
+                        <td>До следующего:</td>
+                        <td class="balance-value" id="remaining">100</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <p class="emoji">🎉</p>
+        <p style="font-size: 24px;">Привет, это первый сайт кет проджект. Купи воду ,Газеровку и Т.Д.</p>
+        
+        <div id="counter">Кликов: 0</div>
+        
+        <button onclick="addCounter()">Хочешь купон?!</button>
+        <button onclick="openExchange()">🛒 Обменять купоны</button>
+        <button onclick="openDescription()">📝 Описание</button>
+        
+        <button onclick="toggleMenu()">Меню</button>
+        
+        <div id="menu-overlay" class="menu-overlay" onclick="toggleMenu()"></div>
+        
+        <div id="menu" class="menu">
+            <button class="close-menu-btn" onclick="toggleMenu()">×</button>
+            <div class="menu-header">Меню</div>
+            
+            <table class="menu-table">
+                <thead>
+                    <tr>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="editable-cell" contenteditable="true"></div>
+                            <button class="menu-button" onclick="showRegister()">Регистрация</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <button class="menu-button" onclick="showOnlineStore()">Онлайн магазин</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <button class="menu-button" onclick="reportBug()">Рассказать о багах</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <button class="menu-button" onclick="resetCounter()">Сбросить счётчик</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="store-overlay" class="menu-overlay" onclick="closeStore()"></div>
+        
+        <div id="store-panel" class="store-panel">
+            <button class="close-menu-btn" onclick="closeStore()">×</button>
+            <div class="store-header">🛒 Онлайн Магазин</div>
+            
+            <div class="product-item">
+                <span class="product-name">🥤 Газировка</span>
+                <span class="product-price">50дин.</span>
+            </div>
+            
+            <div class="product-item">
+                <span class="product-name">🍪 Крекеры</span>
+                <span class="product-price">80дин.</span>
+            </div>
+            
+            <div class="product-item">
+                <span class="product-name">💧 Вода</span>
+                <span class="product-price">40дин.</span>
+            </div>
+            
+            <div class="product-item">
+                <span class="product-name">🥔 Чипсы</span>
+                <span class="product-price">120дин.</span>
+            </div>
+            
+            <div class="product-item">
+                <span class="product-name">🥤 Фанта</span>
+                <span class="product-price">60дин.</span>
+            </div>
+            
+            <div class="product-item">
+                <span class="product-name">🍦 Мороженое</span>
+                <span class="product-price">90дин.</span>
+            </div>
+            
+            <button class="lunch-button" onclick="toggleLunchMenu()">🍽 Выбрать обед</button>
+            
+            <div id="lunch-menu" class="lunch-menu">
+                <h3 style="color: rgb(0, 21, 255); margin-top: 0; text-align: center;">Выберите обед:</h3>
+                <div class="lunch-option" onclick="selectLunch('Бургер с картошкой', 250)">
+                    🍔 Бургер с картошкой - 250дин.
+                </div>
+                <div class="lunch-option" onclick="selectLunch('Пицца', 300)">
+                    🍕 Пицца - 300дин.
+                </div>
+                <div class="lunch-option" onclick="selectLunch('Салат и суп', 200)">
+                    🥗 Салат и суп - 200дин.
+                </div>
+                <div class="lunch-option" onclick="selectLunch('Стейк с гарниром', 450)">
+                    🥩 Стейк с гарниром - 450дин.
+                </div>
+                <div class="lunch-option" onclick="selectLunch('Роллы', 350)">
+                    🍣 Роллы - 350дин.
+                </div>
+                <div class="lunch-option" onclick="selectLunch('Паста', 280)">
+                    🍝 Паста - 280дин.
+                </div>
+            </div>
+        </div>
+        
+        <div id="exchange-overlay" class="menu-overlay" onclick="closeExchange()"></div>
+        
+        <div id="exchange-panel" class="exchange-panel">
+            <button class="close-menu-btn" onclick="closeExchange()">×</button>
+            <div class="exchange-header">🛒 Обмен купонов на еду</div>
+            
+            <div class="exchange-balance" id="exchange-balance">
+                У вас купонов: <span id="available-coupons">0</span>
+            </div>
+            
+            <div class="exchange-item">
+                <div class="exchange-item-info">
+                    <div class="exchange-item-name">🍪 Крекеры</div>
+                    <div class="exchange-item-price">1 купон</div>
+                </div>
+                <button class="exchange-button" onclick="exchangeProduct('Крекеры', 1)">Обменять</button>
+            </div>
+            
+            <div class="exchange-item">
+                <div class="exchange-item-info">
+                    <div class="exchange-item-name">💧 Вода</div>
+                    <div class="exchange-item-price">1 купон</div>
+                </div>
+                <button class="exchange-button" onclick="exchangeProduct('Вода', 1)">Обменять</button>
+            </div>
+            
+            <div class="exchange-item">
+                <div class="exchange-item-info">
+                    <div class="exchange-item-name">🥤 Газировка</div>
+                    <div class="exchange-item-price">2 купона</div>
+                </div>
+                <button class="exchange-button" onclick="exchangeProduct('Газировка', 2)">Обменять</button>
+            </div>
+            
+            <div class="exchange-item">
+                <div class="exchange-item-info">
+                    <div class="exchange-item-name">🥤 Фанта</div>
+                    <div class="exchange-item-price">2 купона</div>
+                </div>
+                <button class="exchange-button" onclick="exchangeProduct('Фанта', 2)">Обменять</button>
+            </div>
+            
+            <div class="exchange-item">
+                <div class="exchange-item-info">
+                    <div class="exchange-item-name">🥔 Чипсы</div>
+                    <div class="exchange-item-price">3 купона</div>
+                </div>
+                <button class="exchange-button" onclick="exchangeProduct('Чипсы', 3)">Обменять</button>
+            </div>
+            
+            <div class="exchange-item">
+                <div class="exchange-item-info">
+                    <div class="exchange-item-name">🍦 Мороженое</div>
+                    <div class="exchange-item-price">2 купона</div>
+                </div>
+                <button class="exchange-button" onclick="exchangeProduct('Мороженое', 2)">Обменять</button>
+            </div>
+        </div>
+        
+        <p id="message" style="font-size: 20px; margin-top: 20px;"></p>
+    </div>
+
+    <script>
+        let count = 0;
+        
+        function addCounter() {
+            count++;
+            const coupons = Math.floor(count / 100);
+            let remaining = count % 100;
+            if (remaining === 0) {
+                remaining = 0; // Уже получили купон
+            } else {
+                remaining = 100 - remaining; // Осталось до следующего
+            }
+            
+            // Обновляем таблицу с анимацией
+            const totalClicksEl = document.getElementById('totalClicks');
+            const couponsEl = document.getElementById('coupons');
+            const remainingEl = document.getElementById('remaining');
+            
+            totalClicksEl.textContent = count;
+            couponsEl.textContent = coupons;
+            remainingEl.textContent = remaining;
+            
+            // Добавляем анимацию
+            [totalClicksEl, couponsEl, remainingEl].forEach(el => {
+                el.classList.add('updated');
+                setTimeout(() => el.classList.remove('updated'), 300);
+            });
+            
+            // Обновляем счётчик
+            document.getElementById('counter').textContent = 'Кликов: ' + count;
+            
+            if (count === 10) {
+                alert('Один купон за 100 нажатий!');
+            }
+            if (count % 100 === 0 && count > 0) {
+                alert("🎊 Поздравляю! Ты получил " + coupons + " купон(ов)! 🎊");
+            }
+        }
+        
+        // Инициализация таблицы при загрузке
+        function updateBalanceTable() {
+            const coupons = Math.floor(count / 100);
+            let remaining = count % 100;
+            if (remaining === 0) {
+                remaining = 0;
+            } else {
+                remaining = 100 - remaining;
+            }
+            document.getElementById('totalClicks').textContent = count;
+            document.getElementById('coupons').textContent = coupons;
+            document.getElementById('remaining').textContent = remaining;
+        }
+        
+        // Вызываем при загрузке страницы
+        window.addEventListener('DOMContentLoaded', function() {
+            updateBalanceTable();
+        });
+        
+        function toggleMenu() {
+            const menu = document.getElementById('menu');
+            const overlay = document.getElementById('menu-overlay');
+            menu.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+        
+        function showRegister() {
+            alert('Форма регистрации будет здесь!\n\nВведите:\n- Имя\n- Email\n- Пароль');
+            toggleMenu();
+        }
+        
+        function showOnlineStore() {
+            toggleMenu(); // Закрываем основное меню
+            const storePanel = document.getElementById('store-panel');
+            const storeOverlay = document.getElementById('store-overlay');
+            storePanel.classList.add('show');
+            storeOverlay.classList.add('show');
+        }
+        
+        function closeStore() {
+            const storePanel = document.getElementById('store-panel');
+            const storeOverlay = document.getElementById('store-overlay');
+            storePanel.classList.remove('show');
+            storeOverlay.classList.remove('show');
+        }
+        
+        function toggleLunchMenu() {
+            const lunchMenu = document.getElementById('lunch-menu');
+            lunchMenu.classList.toggle('show');
+        }
+        
+        function selectLunch(name, price) {
+            // Убираем выделение с других опций
+            document.querySelectorAll('.lunch-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Выделяем выбранную опцию
+            event.target.classList.add('selected');
+            
+            // Показываем сообщение
+            alert('🍽 Вы выбрали: ' + name + '\n💰 Цена: ' + price + 'дин.\n\nВаш заказ принят!');
+        }
+        
+        function reportBug() {
+            const bugReport = prompt('Расскажи о найденном баге или проблеме:');
+            if (bugReport) {
+                alert('Спасибо за сообщение! Мы исправим это как можно скорее! 🐛→✅');
+            }
+            toggleMenu();
+        }
+        
+        function resetCounter() {
+            if (confirm('Ты уверен, что хочешь сбросить счётчик?')) {
+                count = 0;
+                updateBalanceTable();
+                document.getElementById('counter').textContent = 'Кликов: 0';
+                toggleMenu();
+            }
+        }
+        
+        let usedCoupons = 0; // Счётчик использованных купонов
+        
+        function openExchange() {
+            const exchangePanel = document.getElementById('exchange-panel');
+            const exchangeOverlay = document.getElementById('exchange-overlay');
+            updateExchangeBalance();
+            exchangePanel.classList.add('show');
+            exchangeOverlay.classList.add('show');
+        }
+        
+        function closeExchange() {
+            const exchangePanel = document.getElementById('exchange-panel');
+            const exchangeOverlay = document.getElementById('exchange-overlay');
+            exchangePanel.classList.remove('show');
+            exchangeOverlay.classList.remove('show');
+        }
+        
+        function updateExchangeBalance() {
+            const totalCoupons = Math.floor(count / 100);
+            const availableCoupons = totalCoupons - usedCoupons;
+            document.getElementById('available-coupons').textContent = availableCoupons;
+            
+            // Обновляем состояние кнопок
+            const exchangeButtons = document.querySelectorAll('.exchange-button');
+            exchangeButtons.forEach(button => {
+                const price = parseInt(button.previousElementSibling.querySelector('.exchange-item-price').textContent);
+                if (availableCoupons >= price) {
+                    button.disabled = false;
+                } else {
+                    button.disabled = true;
+                }
+            });
+        }
+        
+        function exchangeProduct(productName, price) {
+            const totalCoupons = Math.floor(count / 100);
+            const availableCoupons = totalCoupons - usedCoupons;
+            
+            if (availableCoupons >= price) {
+                usedCoupons += price;
+                updateExchangeBalance();
+                updateBalanceTable();
+                alert('✅ Успешно! Вы обменяли ' + price + ' купон(ов) на ' + productName + '!');
+            } else {
+                alert('❌ Недостаточно купонов! Нужно ещё ' + (price - availableCoupons) + ' купон(ов).');
+            }
+        }
+        
+        function toggleChat() {
+            const chatPanel = document.getElementById('chat-panel');
+            const chatToggle = document.getElementById('chat-toggle');
+            
+            if (chatPanel.classList.contains('show')) {
+                chatPanel.classList.remove('show');
+                chatToggle.classList.remove('hidden');
+            } else {
+                chatPanel.classList.add('show');
+                chatToggle.classList.add('hidden');
+            }
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (message === '') {
+                return;
+            }
+            
+            addMessage(message, 'user');
+            input.value = '';
+        }
+        
+        function addMessage(text, type) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message ' + type;
+            messageDiv.textContent = text;
+            if (type !== 'system') {
+                messageDiv.style.cursor = 'pointer';
+            }
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        
+        let selectedMessage = null;
+        let selectedMessageElement = null;
+        
+        // Добавляем обработчик клика на сообщения
+        document.addEventListener('DOMContentLoaded', function() {
+            const messagesContainer = document.getElementById('chat-messages');
+            messagesContainer.addEventListener('click', function(e) {
+                const message = e.target.closest('.chat-message');
+                if (message && !message.classList.contains('system')) {
+                    showContextMenu(e, message);
+                }
+            });
+            
+            // Закрываем меню при клике вне его
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.message-context-menu') && !e.target.closest('.chat-message')) {
+                    hideContextMenu();
+                }
+            });
+        });
+        
+        function showContextMenu(event, messageElement) {
+            const contextMenu = document.getElementById('context-menu');
+            const chatPanel = document.getElementById('chat-panel');
+            selectedMessage = messageElement.textContent;
+            selectedMessageElement = messageElement;
+            
+            const rect = chatPanel.getBoundingClientRect();
+            contextMenu.style.left = (event.clientX - rect.left) + 'px';
+            contextMenu.style.top = (event.clientY - rect.top) + 'px';
+            contextMenu.classList.add('show');
+            
+            event.stopPropagation();
+            event.preventDefault();
+        }
+        
+        function hideContextMenu() {
+            const contextMenu = document.getElementById('context-menu');
+            contextMenu.classList.remove('show');
+        }
+        
+        function copyMessage() {
+            if (selectedMessage) {
+                navigator.clipboard.writeText(selectedMessage).then(() => {
+                    alert('Сообщение скопировано!');
+                }).catch(() => {
+                    // Fallback для старых браузеров
+                    const textArea = document.createElement('textarea');
+                    textArea.value = selectedMessage;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    alert('Сообщение скопировано!');
+                });
+                hideContextMenu();
+            }
+        }
+        
+        function deleteMessage() {
+            if (selectedMessageElement && confirm('Удалить это сообщение?')) {
+                selectedMessageElement.remove();
+                hideContextMenu();
+            }
+        }
+        
+        function forwardMessage() {
+            if (selectedMessage) {
+                const contact = prompt('Отправить сообщение контакту:\n' + selectedMessage + '\n\nВведите имя контакта:');
+                if (contact) {
+                    alert('Сообщение отправлено контакту: ' + contact);
+                    hideContextMenu();
+                }
+            }
+        }
+        
+        function switchTab(tabName) {
+            // Убираем активный класс со всех вкладок
+            document.querySelectorAll('.chat-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.chat-tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Добавляем активный класс выбранной вкладке
+            if (tabName === 'messages') {
+                document.querySelectorAll('.chat-tab')[0].classList.add('active');
+                document.getElementById('messages-tab').classList.add('active');
+            } else if (tabName === 'contacts') {
+                document.querySelectorAll('.chat-tab')[1].classList.add('active');
+                document.getElementById('contacts-tab').classList.add('active');
+            }
+        }
+        
+        function toggleAddFriendForm() {
+            const form = document.getElementById('add-friend-form');
+            form.classList.toggle('show');
+            if (form.classList.contains('show')) {
+                document.getElementById('friend-input').focus();
+            }
+        }
+        
+        function addFriend() {
+            const input = document.getElementById('friend-input');
+            const friendName = input.value.trim();
+            
+            if (friendName === '') {
+                alert('Пожалуйста, введите никнейм или email');
+                return;
+            }
+            
+            // Проверяем, является ли ввод email или никнеймом
+            const isEmail = friendName.includes('@');
+            
+            if (isEmail) {
+                alert('✅ Запрос на добавление отправлен на email: ' + friendName);
+            } else {
+                alert('✅ Друг ' + friendName + ' добавлен!');
+            }
+            
+            input.value = '';
+            document.getElementById('add-friend-form').classList.remove('show');
+        }
+        
+        function handleAddFriendKeyPress(event) {
+            if (event.key === 'Enter') {
+                addFriend();
+            }
+        }
+        
+        function openDescription() {
+            const descriptionPanel = document.getElementById('description-panel');
+            const descriptionOverlay = document.getElementById('description-overlay');
+            descriptionPanel.classList.add('show');
+            descriptionOverlay.classList.add('show');
+        }
+        
+        function closeDescription() {
+            const descriptionPanel = document.getElementById('description-panel');
+            const descriptionOverlay = document.getElementById('description-overlay');
+            descriptionPanel.classList.remove('show');
+            descriptionOverlay.classList.remove('show');
+        }
+    </script>
+    
+    <button class="chat-toggle-btn" onclick="toggleChat()" id="chat-toggle">💬</button>
+    
+    <div class="chat-panel" id="chat-panel">
+        <div class="chat-header">
+            <div class="chat-title">Чат</div>
+            <button class="chat-close-btn" onclick="toggleChat()">×</button>
+        </div>
+        
+        <div class="chat-tabs">
+            <div class="chat-tab active" onclick="switchTab('messages')">Сообщения</div>
+            <div class="chat-tab" onclick="switchTab('contacts')">Контакты</div>
+        </div>
+        
+        <div class="chat-tab-content active" id="messages-tab">
+            <div class="chat-messages" id="chat-messages">
+                <div class="chat-message system">Добро пожаловать в чат! Напишите сообщение.</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chat-input" placeholder="Введите сообщение..." onkeypress="handleChatKeyPress(event)">
+                <button class="chat-send-btn" onclick="sendMessage()">Отправить</button>
+            </div>
+        </div>
+        
+        <div class="chat-tab-content" id="contacts-tab">
+            <div class="contacts-list" id="contacts-list">
+                <div class="add-friend-section">
+                    <button class="add-friend-btn" onclick="toggleAddFriendForm()">+ Добавить друзей</button>
+                    <div class="add-friend-form" id="add-friend-form">
+                        <input type="text" class="add-friend-input" id="friend-input" placeholder="Введите никнейм или email..." onkeypress="handleAddFriendKeyPress(event)">
+                        <button class="add-friend-submit" onclick="addFriend()">Добавить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="message-context-menu" id="context-menu">
+            <div class="context-menu-item" onclick="copyMessage()">Копировать</div>
+            <div class="context-menu-item" onclick="deleteMessage()">Удалить</div>
+            <div class="context-menu-item" onclick="forwardMessage()">Отправить</div>
+        </div>
+    </div>
+    
+    <div id="description-overlay" class="menu-overlay" onclick="closeDescription()"></div>
+    
+    <div id="description-panel" class="description-panel">
+        <button class="close-menu-btn" onclick="closeDescription()">×</button>
+        <div class="description-header">📝 Описание проекта</div>
+        <div class="description-content">
+            <p>Добро пожаловать в Cp projekt!</p>
+            
+            <h3>О проекте</h3>
+            <p>Это интерактивный веб-сайт, где вы можете зарабатывать купоны, обменивать их на продукты и общаться с друзьями.</p>
+            
+            <h3>Как это работает</h3>
+            <p>• Нажимайте на кнопку "Хочешь купон?!" чтобы зарабатывать купоны</p>
+            <p>• Каждые 100 кликов = 1 купон</p>
+            <p>• Обменивайте купоны на еду в разделе "Обменять купоны"</p>
+            <p>• Покупайте продукты в онлайн магазине</p>
+            <p>• Общайтесь в чате и добавляйте друзей</p>
+            
+            <h3>Функции</h3>
+            <p>• Система купонов и обмена</p>
+            <p>• Онлайн магазин с продуктами</p>
+            <p>• Меню выбора обеда</p>
+            <p>• Чат с контактами</p>
+            <p>• Регистрация и сообщения о багах</p> 
+            <p>• Адрес Заподно Селишто 50 Работа с 12:00 до 17:00</p>
+        </div>
+    </div>
+</body>
+</html>
